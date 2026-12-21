@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Night Archivist — Escape Room</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand"><span class="moon-badge">☾</span><div><h1>THE NIGHT ARCHIVIST</h1><p>One moonlit archive. Three locks. Escape before dawn.</p></div></div>
+  <div class="hud-stats">
+    <div class="stat"><label>TIME</label><strong id="timer">00:00</strong></div>
+    <div class="stat"><label>MOVES</label><strong id="moves">0</strong></div>
+    <div class="stat locks-stat"><label>DOOR LOCKS</label><strong id="lockCount">0 / 3 OPEN</strong></div>
+    <button id="hintBtn" type="button">💡 Hint <span id="hintsLeft">(3)</span></button>
+    <button id="muteBtn" type="button" aria-label="Toggle sound">🔊 Sound</button>
+    <button id="restartBtn" type="button">↻ Restart</button>
+  </div>
+</header>
+
+<main id="layout">
+  <section id="roomWrap" aria-label="Escape room">
+    <div id="objectiveBar"><span>🎯 OBJECTIVE</span><strong id="objective">Search the room. Something small is hidden in plain sight.</strong></div>
+    <svg id="room" viewBox="0 0 900 545" role="group" aria-label="Moonlit archive room with a three-lock door">
+      <defs>
+        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3358"/><stop offset=".65" stop-color="#1d2342"/><stop offset="1" stop-color="#14182f"/></linearGradient>
+        <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3d2b"/><stop offset="1" stop-color="#2e1d16"/></linearGradient>
+        <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a4a2a"/><stop offset=".5" stop-color="#9a6236"/><stop offset="1" stop-color="#653c22"/></linearGradient>
+        <linearGradient id="doorWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4d2c4f"/><stop offset=".5" stop-color="#6d3d5e"/><stop offset="1" stop-color="#3c213f"/></linearGradient>
+        <radialGradient id="lampGlow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".85"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+        <radialGradient id="moonGlow"><stop offset="0" stop-color="#cfe6ff" stop-opacity=".7"/><stop offset="1" stop-color="#cfe6ff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08142e"/><stop offset="1" stop-color="#1c3a66"/></linearGradient>
+      </defs>
+
+      <rect width="900" height="545" fill="url(#wall)"/>
+      <g stroke="#ffffff" stroke-opacity=".05"><path d="M0 90H900M0 180H900M0 270H900M0 360H900"/><path d="M150 0V420M330 0V420M510 0V420M690 0V420"/></g>
+      <polygon points="0,420 900,420 900,545 0,545" fill="url(#floor)"/>
+      <g stroke="#1d110b" stroke-opacity=".55"><path d="M60 545L210 420M240 545L340 420M430 545L470 420M620 545L600 420M800 545L720 420M0 462H900M0 500H900"/></g>
+      <rect y="412" width="900" height="10" fill="#0f1226"/>
+
+      <!-- Window with constellation -->
+      <g id="windowArt">
+        <circle cx="118" cy="105" r="105" fill="url(#moonGlow)"/>
+        <rect x="38" y="28" width="164" height="190" rx="78" fill="url(#night)" stroke="#8a6238" stroke-width="10"/>
+        <path d="M120 28V218M38 122H202" stroke="#8a6238" stroke-width="7"/>
+        <circle cx="82" cy="72" r="25" fill="#f4ecd2"/><circle cx="94" cy="64" r="22" fill="#10264a"/>
+        <g fill="#fff7c9"><circle cx="55" cy="150" r="3"/><circle cx="88" cy="176" r="2.5"/><circle cx="132" cy="150" r="3"/><circle cx="168" cy="178" r="2.5"/><circle cx="178" cy="82" r="3"/><circle cx="150" cy="52" r="2.5"/></g>
+        <path d="M55 150L88 176L132 150L168 178" fill="none" stroke="#9fd8ff" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="120" y="238" class="plaque">MOON WINDOW</text>
+      </g>
+
+      <!-- Bookshelf: coloured spines are the plain-sight clue -->
+      <g id="shelfArt">
+        <rect x="222" y="42" width="178" height="292" rx="8" fill="#3a2418" stroke="#8a6238" stroke-width="5"/>
+        <rect x="234" y="56" width="154" height="80" fill="#241610"/><rect x="234" y="146" width="154" height="80" fill="#241610"/><rect x="234" y="236" width="154" height="84" fill="#241610"/>
+        <g id="bookSpines"></g>
+        <rect x="222" y="136" width="178" height="10" fill="url(#wood)"/><rect x="222" y="226" width="178" height="10" fill="url(#wood)"/>
+        <text x="311" y="356" class="plaque">COLOURED BOOKS</text>
+      </g>
+
+      <!-- Painting and clock -->
+      <g id="paintingArt">
+        <rect x="424" y="42" width="150" height="118" rx="6" fill="#c9a24d"/><rect x="434" y="52" width="130" height="98" fill="#24365e"/>
+        <circle cx="499" cy="88" r="24" fill="#e8d9b0"/><path d="M472 150 Q499 104 526 150Z" fill="#17213e"/>
+        <circle cx="490" cy="84" r="3" fill="#24365e"/><circle cx="508" cy="84" r="3" fill="#24365e"/><path d="M488 100Q499 107 510 100" fill="none" stroke="#24365e" stroke-width="3"/>
+        <g id="uvMarks" class="hidden"><text x="499" y="72" class="uv-text">☾ ● ★</text></g>
+        <text x="499" y="180" class="plaque">ARCHIVIST PORTRAIT</text>
+      </g>
+      <g id="clockArt">
+        <circle cx="618" cy="94" r="43" fill="#f2e4bd" stroke="#8a6238" stroke-width="8"/>
+        <g stroke="#4a3421" stroke-width="3"><path d="M618 60v9M618 119v9M584 94h9M643 94h9"/></g>
+        <path d="M618 94L618 66M618 94L642 106" stroke="#33241a" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="618" cy="94" r="5" fill="#33241a"/>
+        <text x="618" y="156" class="plaque">STOPPED 11:20</text>
+      </g>
+
+      <!-- Desk, lamp, drawer -->
+      <g id="deskArt">
+        <circle cx="470" cy="292" r="105" fill="url(#lampGlow)"/>
+        <rect x="392" y="316" width="238" height="18" rx="5" fill="url(#wood)"/>
+        <rect x="406" y="334" width="210" height="82" fill="#4c2f1e"/>
+        <g id="drawer"><rect x="430" y="346" width="162" height="52" rx="6" fill="#6d4427" stroke="#c9a24d" stroke-width="3"/><circle cx="511" cy="372" r="8" fill="#e8c766" stroke="#7a5a18" stroke-width="3"/><text id="drawerLabel" x="511" y="341" class="small-label">LOCKED DESK DRAWER</text></g>
+        <path d="M452 316L478 258M478 258h34" stroke="#2c2c34" stroke-width="8" stroke-linecap="round"/>
+        <polygon points="486,238 534,238 548,272 472,272" fill="#2f8f7a" stroke="#174f42" stroke-width="3"/>
+        <ellipse cx="510" cy="276" rx="34" ry="8" fill="#ffe9a8" opacity=".9"/>
+        <rect x="560" y="292" width="52" height="12" fill="#7b2d43"/><rect x="566" y="280" width="42" height="12" fill="#245b78"/><rect x="574" y="268" width="30" height="12" fill="#c9a24d"/>
+        <text x="510" y="434" class="plaque">ARCHIVIST'S DESK</text>
+      </g>
+
+      <!-- Safe with keypad -->
+      <g id="safeArt">
+        <rect x="640" y="318" width="104" height="104" rx="12" fill="#26324a" stroke="#8fa3bf" stroke-width="5"/>
+        <rect x="652" y="330" width="80" height="80" rx="9" fill="#17233a" stroke="#5f7896" stroke-width="3"/>
+        <circle id="safeWheel" cx="692" cy="382" r="21" fill="none" stroke="#c9d6e8" stroke-width="6"/><path d="M692 361v42M671 382h42" stroke="#c9d6e8" stroke-width="5"/>
+        <rect x="662" y="338" width="60" height="20" rx="4" fill="#0b2b22"/><text id="safeDisplay" x="692" y="353" class="safe-display">KEYPAD</text>
+        <text x="692" y="440" class="plaque">IRON SAFE</text>
+      </g>
+
+      <!-- Door with three locks -->
+      <g id="doorArt">
+        <rect x="758" y="34" width="128" height="390" rx="10" fill="#24182e"/>
+        <g id="doorLeaf">
+          <rect x="766" y="42" width="112" height="374" rx="8" fill="url(#doorWood)" stroke="#c9a24d" stroke-width="4"/>
+          <rect x="782" y="62" width="80" height="112" rx="6" fill="none" stroke="#2d1830" stroke-width="5"/>
+          <rect x="782" y="286" width="80" height="104" rx="6" fill="none" stroke="#2d1830" stroke-width="5"/>
+          <text x="822" y="86" class="door-title">ESCAPE</text>
+          <g id="lockBadges">
+            <g class="lock-badge" data-lock="1"><circle cx="822" cy="128" r="24"/><text x="822" y="124">🔒</text><text x="822" y="143" class="lock-num">LOCK 1</text></g>
+            <g class="lock-badge" data-lock="2"><circle cx="822" cy="198" r="24"/><text x="822" y="194">🔒</text><text x="822" y="213" class="lock-num">LOCK 2</text></g>
+            <g class="lock-badge" data-lock="3"><circle cx="822" cy="268" r="24"/><text x="822" y="264">🔒</text><text x="822" y="283" class="lock-num">LOCK 3</text></g>
+          </g>
+          <circle cx="856" cy="232" r="9" fill="#e8c766" stroke="#7a5a18" stroke-width="3"/>
+        </g>
+        <rect id="doorGlow" x="766" y="42" width="112" height="374" fill="#fff2b0" opacity="0"/>
+        <text x="822" y="442" class="plaque">THREE-LOCK DOOR</text>
+      </g>
+
+      <!-- Rug, plant, cat statue -->
+      <g id="rugArt">
+        <polygon points="120,500 470,500 540,452 60,452" fill="#6d2440" stroke="#c9a24d" stroke-width="4"/>
+        <polygon points="150,488 440,488 488,462 105,462" fill="none" stroke="#e8c766" stroke-width="2" stroke-dasharray="8 6"/>
+        <path id="rugCorner" d="M120 500L178 500L120 462Z" fill="#8f3358" stroke="#e8c766" stroke-width="3"/>
+        <text id="rugKey" x="142" y="492" class="hidden-key">🗝</text>
+        <text x="300" y="528" class="plaque">WORN RUG</text>
+      </g>
+      <g id="plantArt">
+        <path d="M82 420h64l-9 58H91Z" fill="#9a4a2f"/><path d="M114 420C90 380 62 386 48 350M114 420C112 372 132 352 128 318M114 420c24-34 52-28 66-62" fill="none" stroke="#2f8f5b" stroke-width="8" stroke-linecap="round"/>
+        <g fill="#43b06f"><ellipse cx="48" cy="348" rx="20" ry="10" transform="rotate(-35 48 348)"/><ellipse cx="130" cy="314" rx="20" ry="10" transform="rotate(-70 130 314)"/><ellipse cx="182" cy="356" rx="20" ry="10" transform="rotate(30 182 356)"/></g>
+      </g>
+      <g id="catArt"><ellipse cx="662" cy="292" rx="30" ry="18" fill="#151824"/><circle cx="640" cy="276" r="17" fill="#151824"/><path d="M628 266l-4-16 15 8M650 264l8-14 6 16" fill="#151824"/><circle cx="634" cy="276" r="3" fill="#7ee0ff"/><circle cx="646" cy="276" r="3" fill="#7ee0ff"/><path d="M688 288q28-18 16-42" fill="none" stroke="#151824" stroke-width="9" stroke-linecap="round"/><text x="662" y="318" class="small-label">CAT STATUE</text></g>
+
+      <g id="dust"><circle cx="250" cy="250" r="3"/><circle cx="430" cy="210" r="2.5"/><circle cx="590" cy="300" r="3"/><circle cx="720" cy="150" r="2.5"/><circle cx="350" cy="390" r="2.5"/></g>
+      <g id="hotspots"></g>
+      <g id="hoverTag" class="hidden"><rect width="190" height="30" rx="15"/><text x="95" y="20"></text></g>
+    </svg>
+
+    <div id="panel" class="hidden" role="dialog" aria-modal="false" aria-labelledby="panelTitle">
+      <button id="panelClose" type="button" aria-label="Close panel">×</button>
+      <h2 id="panelTitle">Examine</h2>
+      <div id="panelBody"></div>
+    </div>
+    <div id="toast" class="hidden"></div>
+  </section>
+
+  <aside id="side">
+    <section class="card" id="locksCard">
+      <h2>🔐 Three locks on the door</h2>
+      <ol id="lockList">
+        <li data-lock="1"><span class="lock-icon">🔒</span><div><strong>1 · Brass padlock</strong><small>An archivist's key should turn it.</small></div><b>LOCKED</b></li>
+        <li data-lock="2"><span class="lock-icon">🔒</span><div><strong>2 · Safe keypad bolt</strong><small>A 4-digit code releases the chain.</small></div><b>LOCKED</b></li>
+        <li data-lock="3"><span class="lock-icon">🔒</span><div><strong>3 · Moon dial</strong><small>Crank it, then align three symbols.</small></div><b>LOCKED</b></li>
+      </ol>
+    </section>
+    <section class="card">
+      <h2>📜 Archivist's log</h2>
+      <div id="log" aria-live="polite"></div>
+    </section>
+    <section class="card keys-card">
+      <h2>⌨ Controls</h2>
+      <p><b>Mouse</b> click glowing places · <b>Tab</b> focus · <b>Enter</b> use<br>
+      <b>0–9</b> keypad · <b>I</b> inventory · <b>H</b> hint · <b>M</b> mute · <b>R</b> restart · <b>Esc</b> close</p>
+    </section>
+  </aside>
+</main>
+
+<footer id="inventoryBar">
+  <div class="inv-title">🎒<span>INVENTORY<br><small>click an item to select it</small></span></div>
+  <div id="inventory" role="list" aria-label="Inventory"></div>
+  <div id="selectedInfo">Nothing selected. Found items will appear here.</div>
+</footer>
+<script src="game.js"></script>
+</body>
+</html>
